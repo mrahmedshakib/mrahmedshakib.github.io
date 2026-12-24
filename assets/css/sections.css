@@ -61,10 +61,11 @@
 
 .hero__portrait {
     z-index: 2;
-    width: min(44vw, 76svh);
+    width: min(50vw, 82svh);
+    max-width: 720px;
     margin-inline: auto;
     position: absolute;
-    bottom: 0;
+    bottom: -2svh;
     left: 0;
     right: 0;
     will-change: transform;
@@ -99,7 +100,7 @@
 }
 
 .hero__side .hero__intro {
-    max-width: 390px;
+    max-width: 360px;
 }
 
 .hero__intro {
@@ -897,7 +898,15 @@
 }
 
 .words__deck--creds {
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+}
+
+.words__deck--creds .thread {
+    flex: 1 1 340px;
+    max-width: 440px;
 }
 
 .thread {
@@ -1004,14 +1013,24 @@
 }
 
 @media (width <= 820px) {
+    .hero__stage::after {
+        height: 54%;
+        background: linear-gradient(to top, var(--ink) 44%, transparent);
+    }
+    .hero__giant {
+        top: calc(var(--hdr) + 2svh);
+        font-size: min(21vw, 20svh);
+    }
     .hero__portrait {
-        width: min(76vw, 440px);
+        width: min(82vw, 520px);
+        max-width: 520px;
+        bottom: clamp(190px, 26svh, 280px);
     }
     .hero__copy {
         flex-direction: column;
         align-items: start;
-        gap: 20px;
-        bottom: 66px;
+        gap: 18px;
+        bottom: 62px;
     }
     .hero__side {
         gap: 18px;
@@ -1083,6 +1102,10 @@
     .thread {
         transform: none;
     }
+    .words__deck--creds .thread {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
     .crow {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -1095,6 +1118,18 @@
 }
 
 @media (width <= 560px) {
+    .hero__giant {
+        top: calc(var(--hdr) + 3svh);
+        font-size: min(19.5vw, 15svh);
+    }
+    .hero__portrait {
+        width: min(92vw, 390px);
+        bottom: clamp(245px, 33svh, 310px);
+    }
+    .hero__stage::after {
+        height: 56%;
+        background: linear-gradient(to top, var(--ink) 50%, transparent);
+    }
     .sframe__bar > span:first-child {
         display: none;
     }

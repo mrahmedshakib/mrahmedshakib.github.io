@@ -20,7 +20,7 @@ $frontVisible = [0, count($giantLetters) - 1];
                  width="864"
                  height="1152"
                  loading="eager"
-                 decoding="async"
+                 decoding="sync"
                  draggable="false" />
         </figure>
 

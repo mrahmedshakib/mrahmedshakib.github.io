@@ -364,6 +364,7 @@
 
 .astats div {
     flex-direction: column-reverse;
+    justify-content: flex-end;
     gap: 6px;
     display: flex;
 }
@@ -441,6 +442,7 @@
 
 .principle h3 {
     margin-top: 70px;
+    min-height: 2em;
 }
 
 .principle p {
@@ -817,7 +819,7 @@
     .astats {
         grid-template-columns: 1fr 1fr;
     }
-    .principles {
+        .principles {
         grid-template-columns: 1fr;
     }
     .principles-wrap,

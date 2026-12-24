@@ -62,7 +62,7 @@ require __DIR__ . '/includes/layout-start.php';
              width="1600"
              height="1200"
              loading="eager"
-             decoding="async"
+             decoding="sync"
              draggable="false" />
     </figure>
 
