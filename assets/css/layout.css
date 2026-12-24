@@ -351,11 +351,7 @@
 .marquee__track {
     width: max-content;
     display: flex;
-    animation: 34s linear infinite marqueeScroll;
-}
-
-.marquee:hover .marquee__track {
-    animation-play-state: paused;
+    will-change: transform;
 }
 
 @keyframes marqueeScroll {
@@ -392,7 +388,7 @@
 
 .marquee__star {
     display: inline-grid;
-    animation: 8s linear infinite spinSlow;
+    will-change: transform;
 }
 
 .marquee--ink .marquee__star {
@@ -784,6 +780,11 @@
     letter-spacing: -0.01em;
     padding-top: 0.06em;
     overflow: hidden;
+}
+
+.ftr__giant .sc {
+    display: inline-block;
+    will-change: transform;
 }
 
 .ftr__giant span {

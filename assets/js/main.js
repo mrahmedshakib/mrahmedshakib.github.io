@@ -4,6 +4,7 @@
     const cfg = window.__PORTFOLIO__ || {};
     const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasFinePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
     /* 1. Live Dhaka clock */
     function initClock() {
@@ -38,7 +39,7 @@
 
     /* 3. Scroll reveal observer */
     function initReveals() {
-        const targets = document.querySelectorAll('[data-reveal]');
+        const targets = document.querySelectorAll('[data-reveal], [data-s2b]');
         if (!targets.length) return;
         if (prefersReduced() || !('IntersectionObserver' in window)) {
             targets.forEach((el) => el.classList.add('is-visible'));
@@ -53,7 +54,7 @@
                     }
                 });
             },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+            { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
         );
         targets.forEach((el) => io.observe(el));
     }
@@ -87,40 +88,198 @@
                     }
                 });
             },
-            { threshold: 0.4 }
+            { threshold: 0.35 }
         );
         els.forEach((el) => io.observe(el));
     }
 
-    /* 5. Hero subtle scroll parallax */
-    function initHeroParallax() {
+    /* 5. Hero Venn scroll choreography (pinned on desktop, portrait grows as you scroll!) */
+    function initHeroScroll() {
         const hero = document.querySelector('[data-hero]');
         if (!hero || prefersReduced()) return;
         const portrait = hero.querySelector('.hero__portrait');
         const backChars = hero.querySelectorAll('.hero__giant--back .hero__ch');
         const frontChars = hero.querySelectorAll('.hero__giant--front .hero__ch');
+        const copy = hero.querySelector('.hero__copy');
+        const meta = hero.querySelector('.hero__meta');
+        const mq = window.matchMedia('(min-width: 821px)');
         let ticking = false;
 
         const update = () => {
             ticking = false;
             const rect = hero.getBoundingClientRect();
-            const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+            const scrollRange = mq.matches
+                ? Math.max(1, hero.offsetHeight - window.innerHeight)
+                : Math.max(1, hero.offsetHeight);
+            const p = clamp(-rect.top / scrollRange, 0, 1);
+
+            // Portrait smoothly grows (choto theke boro!) and lifts upward on scroll
             if (portrait) {
-                portrait.style.transform = `translate3d(0, ${progress * -48}px, 0) scale(${1 + progress * 0.05})`;
+                const scale = mq.matches ? 0.90 + p * 0.22 : 1.0 + p * 0.08;
+                const yPct = mq.matches ? 6 - p * 14 : -p * 10;
+                portrait.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${scale.toFixed(4)})`;
             }
+
+            // Giant PORTFOLIO letters spread outward & fade on scroll
             const mid = (backChars.length - 1) / 2;
+            const letterOpacity = (1 - p * 0.88).toFixed(3);
             backChars.forEach((ch, i) => {
-                const shift = (i - mid) * progress * 34;
-                const tx = `translate3d(${shift}px, 0, 0)`;
-                ch.style.transform = tx;
-                ch.style.opacity = String(1 - progress * 0.72);
+                const shift = (i - mid) * p * (mq.matches ? 26 : 12);
+                const t = `translate3d(${shift.toFixed(2)}%, 0, 0)`;
+                ch.style.transform = t;
+                ch.style.opacity = letterOpacity;
                 if (frontChars[i]) {
-                    frontChars[i].style.transform = tx;
-                    frontChars[i].style.opacity = String(1 - progress * 0.72);
+                    frontChars[i].style.transform = t;
+                    frontChars[i].style.opacity = letterOpacity;
+                }
+            });
+
+            // Copy & meta fade up cleanly during pinned desktop scroll
+            if (mq.matches) {
+                const copyP = clamp((p - 0.12) / 0.45, 0, 1);
+                if (copy) {
+                    copy.style.transform = `translate3d(0, ${(-copyP * 38).toFixed(2)}%, 0)`;
+                    copy.style.opacity = (1 - copyP).toFixed(3);
+                }
+                const metaP = clamp((p - 0.10) / 0.35, 0, 1);
+                if (meta) {
+                    meta.style.opacity = (1 - metaP).toFixed(3);
+                }
+            } else {
+                if (copy) {
+                    copy.style.transform = '';
+                    copy.style.opacity = '';
+                }
+                if (meta) meta.style.opacity = '';
+            }
+        };
+
+        const schedule = () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        };
+
+        update();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+    }
+
+    /* 6. Velocity-reactive Marquee with scroll-synced rotating stars */
+    function initMarquees() {
+        const els = document.querySelectorAll('[data-marquee]');
+        if (!els.length || prefersReduced()) return;
+
+        let lastScrollY = window.scrollY;
+        let scrollDir = -1;
+        let boost = 0;
+
+        window.addEventListener(
+            'scroll',
+            () => {
+                const y = window.scrollY;
+                const dy = y - lastScrollY;
+                if (Math.abs(dy) > 0.5) {
+                    scrollDir = dy > 0 ? -1 : 1;
+                    boost = Math.min(Math.abs(dy) * 0.25, 9);
+                }
+                lastScrollY = y;
+            },
+            { passive: true }
+        );
+
+        els.forEach((el) => {
+            const track = el.querySelector('.marquee__track');
+            const stars = el.querySelectorAll('.marquee__star');
+            if (!track) return;
+            let pos = 0;
+            let lastTime = performance.now();
+            let paused = false;
+
+            el.addEventListener('pointerenter', () => {
+                paused = true;
+            });
+            el.addEventListener('pointerleave', () => {
+                paused = false;
+            });
+
+            const step = (now) => {
+                const dt = Math.min(now - lastTime, 50);
+                lastTime = now;
+                const half = track.scrollWidth / 2;
+                if (half > 0 && !paused) {
+                    pos += scrollDir * (0.055 + boost * 0.055) * dt;
+                    boost *= 0.92;
+                    if (pos <= -half) pos += half;
+                    if (pos > 0) pos -= half;
+                    track.style.transform = `translate3d(${pos.toFixed(1)}px, 0, 0)`;
+                    const rot = (pos * 0.35).toFixed(1);
+                    stars.forEach((s) => {
+                        s.style.transform = `rotate(${rot}deg)`;
+                    });
+                }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    }
+
+    /* 7. Statement word-by-word scroll illumination */
+    function initWordReveal() {
+        const els = document.querySelectorAll('[data-reveal-words]');
+        if (!els.length || prefersReduced()) return;
+
+        const wrapTextNodes = (root, out) => {
+            const nodes = [...root.childNodes];
+            nodes.forEach((node) => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const parts = node.textContent.split(/(\s+)/);
+                    const frag = document.createDocumentFragment();
+                    parts.forEach((part) => {
+                        if (!part) return;
+                        if (/^\s+$/.test(part)) {
+                            frag.appendChild(document.createTextNode(part));
+                        } else {
+                            const span = document.createElement('span');
+                            span.className = 'sw';
+                            span.style.opacity = '0.14';
+                            span.textContent = part;
+                            frag.appendChild(span);
+                            out.push(span);
+                        }
+                    });
+                    root.replaceChild(frag, node);
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    wrapTextNodes(node, out);
                 }
             });
         };
 
+        const groups = [...els].map((el) => {
+            const words = [];
+            wrapTextNodes(el, words);
+            return { el, words };
+        });
+
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const vh = window.innerHeight;
+            groups.forEach(({ el, words }) => {
+                const r = el.getBoundingClientRect();
+                const start = vh * 0.85;
+                const end = vh * 0.35;
+                const p = clamp((start - r.top) / Math.max(1, start - end + r.height * 0.35), 0, 1);
+                const count = words.length;
+                words.forEach((w, i) => {
+                    const wp = clamp((p * (count + 4) - i) / 4, 0, 1);
+                    w.style.opacity = (0.14 + wp * 0.86).toFixed(3);
+                });
+            });
+        };
+
+        update();
         window.addEventListener(
             'scroll',
             () => {
@@ -133,16 +292,25 @@
         );
     }
 
-    /* 6. Interactive Sketch / Wireframe / Build switcher */
+    /* 8. Scroll-scrubbed Sketch / Wireframe / Build frame with glowing scan edge */
     function initSketchToBuild() {
         const frame = document.querySelector('[data-s2b]');
         if (!frame) return;
         const stage = frame.querySelector('[data-s2b-stage]');
+        const media = frame.querySelector('.sframe__media');
+        const paths = [...frame.querySelectorAll('.s2b__sketch path')];
+        const wire = frame.querySelector('.s2b__wire');
+        const build = frame.querySelector('.s2b__build');
+        const edge = frame.querySelector('.s2b__edge');
         const tabs = frame.querySelectorAll('[data-s2b-tab]');
         if (!stage || !tabs.length) return;
 
-        const setStage = (idx) => {
-            stage.setAttribute('data-s2b-stage', String(idx));
+        let activeIdx = -1;
+        let manualOverride = false;
+
+        const setTabUI = (idx) => {
+            if (idx === activeIdx) return;
+            activeIdx = idx;
             tabs.forEach((t) => {
                 const on = Number(t.dataset.s2bTab) === idx;
                 t.classList.toggle('is-on', on);
@@ -150,34 +318,100 @@
             });
         };
 
+        const applyProgress = (p) => {
+            // Phase 1 (0..0.38): sketch paths draw themselves
+            const drawP = clamp(p / 0.38, 0, 1);
+            const totalPaths = Math.max(1, paths.length);
+            paths.forEach((path, i) => {
+                const start = (i / totalPaths) * 0.72;
+                const local = clamp((drawP - start) / 0.28, 0, 1);
+                path.style.strokeDasharray = '1 1.02';
+                path.style.strokeDashoffset = (1 - local).toFixed(3);
+            });
+
+            // Phase 2 (0.34..0.64): wireframe wipe left -> right
+            const wireP = clamp((p - 0.34) / 0.30, 0, 1);
+            if (wire) {
+                wire.style.clipPath = `inset(0% ${((1 - wireP) * 100).toFixed(2)}% 0% 0%)`;
+            }
+
+            // Phase 3 (0.62..0.92): build wipe left -> right
+            const buildP = clamp((p - 0.62) / 0.30, 0, 1);
+            if (build) {
+                build.style.clipPath = `inset(0% ${((1 - buildP) * 100).toFixed(2)}% 0% 0%)`;
+            }
+
+            // Glowing lime vertical scan edge
+            if (edge && media) {
+                const w = media.clientWidth;
+                if (wireP > 0 && wireP < 1) {
+                    edge.style.opacity = '1';
+                    edge.style.transform = `translate3d(${(wireP * w).toFixed(1)}px, 0, 0)`;
+                } else if (buildP > 0 && buildP < 1) {
+                    edge.style.opacity = '1';
+                    edge.style.transform = `translate3d(${(buildP * w).toFixed(1)}px, 0, 0)`;
+                } else {
+                    edge.style.opacity = '0';
+                }
+            }
+
+            const tabIdx = p < 0.38 ? 0 : p < 0.66 ? 1 : 2;
+            setTabUI(tabIdx);
+        };
+
         tabs.forEach((tab) => {
-            tab.addEventListener('click', () => setStage(Number(tab.dataset.s2bTab)));
+            tab.addEventListener('click', () => {
+                manualOverride = true;
+                const idx = Number(tab.dataset.s2bTab);
+                stage.classList.remove('is-scrubbed');
+                stage.setAttribute('data-s2b-stage', String(idx));
+                if (wire) wire.style.clipPath = '';
+                if (build) build.style.clipPath = '';
+                if (edge) edge.style.opacity = '0';
+                paths.forEach((p) => {
+                    p.style.strokeDashoffset = '0';
+                });
+                setTabUI(idx);
+            });
         });
 
-        if (!prefersReduced() && 'IntersectionObserver' in window) {
-            setStage(0);
-            let played = false;
-            const io = new IntersectionObserver(
-                (entries) => {
-                    if (played || !entries.some((e) => e.isIntersecting)) return;
-                    played = true;
-                    io.disconnect();
-                    setTimeout(() => setStage(1), 650);
-                    setTimeout(() => setStage(2), 1450);
-                },
-                { threshold: 0.35 }
-            );
-            io.observe(frame);
+        if (prefersReduced()) {
+            applyProgress(1);
+            return;
         }
+
+        stage.classList.add('is-scrubbed');
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            if (manualOverride || !media) return;
+            const r = media.getBoundingClientRect();
+            const vh = window.innerHeight;
+            const p = clamp((vh * 0.92 - r.top) / Math.max(1, vh * 0.72), 0, 1);
+            applyProgress(p);
+        };
+
+        update();
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(update);
+                }
+            },
+            { passive: true }
+        );
     }
 
-    /* 7. Desktop horizontal featured-projects train */
+    /* 9. Desktop horizontal featured-projects train with clip-path wipe & inner parallax */
     function initWorkTrain() {
         const section = document.querySelector('[data-train]');
         if (!section) return;
         const pin = section.querySelector('.train__pin');
         const track = section.querySelector('[data-train-track]');
         const bar = section.querySelector('[data-train-bar]');
+        const cards = [...section.querySelectorAll('.wcard')];
         if (!pin || !track) return;
 
         const mq = window.matchMedia('(min-width: 821px)');
@@ -190,6 +424,12 @@
                 pin.style.top = '';
                 pin.style.width = '';
                 track.style.transform = '';
+                cards.forEach((card) => {
+                    const m = card.querySelector('.wcard__media');
+                    const img = card.querySelector('.wcard__media img');
+                    if (m) m.style.clipPath = '';
+                    if (img) img.style.transform = '';
+                });
                 return;
             }
             distance = Math.max(0, track.scrollWidth - window.innerWidth + 48);
@@ -203,9 +443,24 @@
         const update = () => {
             if (!mq.matches || prefersReduced() || distance <= 0) return;
             const rect = section.getBoundingClientRect();
-            const progress = Math.min(1, Math.max(0, -rect.top / distance));
-            track.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
-            if (bar) bar.style.transform = `scaleX(${Math.max(0.08, progress)})`;
+            const progress = clamp(-rect.top / distance, 0, 1);
+            track.style.transform = `translate3d(${(-progress * distance).toFixed(1)}px, 0, 0)`;
+            if (bar) bar.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(3)})`;
+
+            const vw = window.innerWidth;
+            cards.forEach((card) => {
+                const m = card.querySelector('.wcard__media');
+                const img = card.querySelector('.wcard__media img');
+                if (!m || !img) return;
+                const cr = card.getBoundingClientRect();
+                // Left-to-right clip-path wipe reveal as card enters viewport horizontally
+                const wipeP = clamp((vw + 120 - cr.left) / (vw * 0.34), 0, 1);
+                m.style.clipPath = `inset(0% 0% 0% ${((1 - wipeP) * 100).toFixed(2)}%)`;
+                // Horizontal inner image parallax (-9% .. +9%)
+                const paraP = clamp((vw - cr.left) / (vw + cr.width), 0, 1);
+                const xPct = -9 + paraP * 18;
+                img.style.transform = `translate3d(${xPct.toFixed(2)}%, 0, 0)`;
+            });
         };
 
         layout();
@@ -213,7 +468,7 @@
         window.addEventListener('scroll', update, { passive: true });
     }
 
-    /* 8. Process / Timeline progress rail & active step */
+    /* 10. Process / Timeline progress rail & active step */
     function initProcessRails() {
         document.querySelectorAll('[data-process]').forEach((container) => {
             const bar = container.querySelector('[data-process-bar]');
@@ -222,14 +477,14 @@
 
             const update = () => {
                 const rect = container.getBoundingClientRect();
-                const viewMid = window.innerHeight * 0.55;
+                const viewMid = window.innerHeight * 0.58;
                 if (bar) {
-                    const p = Math.min(1, Math.max(0, (viewMid - rect.top) / Math.max(1, rect.height)));
-                    bar.style.transform = `scaleY(${Math.max(0.05, p)})`;
+                    const p = clamp((viewMid - rect.top) / Math.max(1, rect.height), 0, 1);
+                    bar.style.transform = `scaleY(${Math.max(0.04, p).toFixed(3)})`;
                 }
                 steps.forEach((step) => {
                     const sr = step.getBoundingClientRect();
-                    const active = sr.top < window.innerHeight * 0.65 && sr.bottom > window.innerHeight * 0.18;
+                    const active = sr.top < window.innerHeight * 0.64 && sr.bottom > window.innerHeight * 0.22;
                     step.classList.toggle('is-on', active);
                 });
             };
@@ -239,7 +494,87 @@
         });
     }
 
-    /* 9. Subtle card tilt & magnetic buttons */
+    /* 11. Subtle scroll parallax on About portrait & Case Study cover */
+    function initSecondaryParallax() {
+        if (prefersReduced()) return;
+        const aboutImg = document.querySelector('.about__photo img');
+        const caseImg = document.querySelector('.case__cover img');
+        if (!aboutImg && !caseImg) return;
+
+        const update = () => {
+            const vh = window.innerHeight;
+            if (aboutImg) {
+                const r = aboutImg.parentElement.getBoundingClientRect();
+                const p = clamp((vh - r.top) / (vh + r.height), 0, 1);
+                aboutImg.style.transform = `translate3d(0, ${(-4 + p * 8).toFixed(2)}%, 0) scale(1.08)`;
+            }
+            if (caseImg) {
+                const r = caseImg.parentElement.getBoundingClientRect();
+                const p = clamp((vh - r.top) / (vh + r.height), 0, 1);
+                const s = 1.12 - p * 0.1;
+                caseImg.style.transform = `translate3d(0, ${(-5 + p * 10).toFixed(2)}%, 0) scale(${s.toFixed(4)})`;
+            }
+        };
+
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+    }
+
+    /* 12. Footer giant IMTIAZ. character rise scrubbed on scroll */
+    function initFooter() {
+        document.querySelector('[data-scroll-top]')?.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+        });
+
+        const giant = document.querySelector('.ftr__giant');
+        if (!giant || prefersReduced()) return;
+
+        // Split giant wordmark text into individual animated char spans preserving the lime dot
+        const chars = [];
+        const rawNodes = [...giant.childNodes];
+        giant.innerHTML = '';
+        rawNodes.forEach((node) => {
+            const isDot = node.nodeType === Node.ELEMENT_NODE;
+            const text = node.textContent || '';
+            [...text].forEach((ch) => {
+                const span = document.createElement('span');
+                span.className = 'sc';
+                if (isDot) span.style.color = 'var(--lime)';
+                else span.style.color = 'var(--bone)';
+                span.textContent = ch;
+                giant.appendChild(span);
+                chars.push(span);
+            });
+        });
+
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const r = giant.getBoundingClientRect();
+            const vh = window.innerHeight;
+            const p = clamp((vh - r.top) / Math.max(1, r.height + 80), 0, 1);
+            const n = chars.length;
+            chars.forEach((ch, i) => {
+                const start = (i / Math.max(1, n)) * 0.45;
+                const cp = clamp((p - start) / 0.55, 0, 1);
+                ch.style.transform = `translate3d(0, ${((1 - cp) * 100).toFixed(1)}%, 0)`;
+            });
+        };
+
+        update();
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(update);
+                }
+            },
+            { passive: true }
+        );
+    }
+
+    /* 13. Subtle card tilt & magnetic buttons */
     function initPointerEffects() {
         if (!hasFinePointer() || prefersReduced()) return;
 
@@ -270,7 +605,7 @@
         });
     }
 
-    /* 10. Custom cursor */
+    /* 14. Custom cursor */
     function initCustomCursor() {
         const cur = document.querySelector('.mycur');
         if (!cur || !hasFinePointer() || prefersReduced()) return;
@@ -297,7 +632,7 @@
         window.addEventListener('pointerup', () => cur.classList.remove('is-down'));
     }
 
-    /* 11. Collaborative stack presence cursors toggle */
+    /* 15. Collaborative stack presence cursors toggle */
     function initPresence() {
         const btn = document.querySelector('[data-crew-toggle]');
         if (!btn) return;
@@ -337,7 +672,7 @@
                     name: member.name,
                     phase: i * 1.45,
                     baseX: i % 2 === 0 ? 0.14 + i * 0.03 : 0.8 - i * 0.03,
-                    baseY: 0.25 + (i * 0.14) % 0.55,
+                    baseY: 0.25 + ((i * 0.14) % 0.55),
                     noteAt: performance.now() + 2000 + i * 1800,
                 };
             });
@@ -354,7 +689,7 @@
                 if (t > n.noteAt) {
                     const msg = notes[(Math.floor(s) + i) % notes.length];
                     n.chip.textContent = `${n.name} · ${msg}`;
-                    n.noteAt = t + 4500 + (i * 700);
+                    n.noteAt = t + 4500 + i * 700;
                     setTimeout(() => {
                         if (n.chip) n.chip.textContent = n.name;
                     }, 2200);
@@ -384,7 +719,7 @@
         }
     }
 
-    /* 12. Fullscreen mobile menu */
+    /* 16. Fullscreen mobile menu */
     function initMenu() {
         const menu = document.querySelector('[data-menu]');
         const openBtn = document.querySelector('[data-menu-open]');
@@ -425,7 +760,7 @@
         });
     }
 
-    /* 13. Smooth curtain page transitions */
+    /* 17. Smooth curtain page transitions */
     function initCurtain() {
         const curtain = document.querySelector('.curtain');
         const label = curtain?.querySelector('.curtain__label');
@@ -484,7 +819,7 @@
         });
     }
 
-    /* 14. Work page category filtering */
+    /* 18. Work page category filtering */
     function initWorkFilters() {
         const page = document.querySelector('[data-work-page]');
         if (!page) return;
@@ -521,7 +856,7 @@
         });
     }
 
-    /* 15. Contact page: copy email, FAQ accordion, honest mailto validation */
+    /* 19. Contact page: copy email, FAQ accordion, honest mailto validation */
     function initContact() {
         const page = document.querySelector('[data-contact-page]');
         if (!page) return;
@@ -555,7 +890,6 @@
         const items = page.querySelectorAll('[data-faq-item]');
         items.forEach((item) => {
             const btn = item.querySelector('[data-faq-btn]');
-            const panel = item.querySelector('.faq__a');
             btn?.addEventListener('click', () => {
                 const opening = !item.classList.contains('is-open');
                 items.forEach((other) => {
@@ -630,22 +964,19 @@
         });
     }
 
-    /* 16. Back to top */
-    function initFooter() {
-        document.querySelector('[data-scroll-top]')?.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
-        });
-    }
-
     function boot() {
         initClock();
         initHeader();
         initReveals();
         initCounters();
-        initHeroParallax();
+        initHeroScroll();
+        initMarquees();
+        initWordReveal();
         initSketchToBuild();
         initWorkTrain();
         initProcessRails();
+        initSecondaryParallax();
+        initFooter();
         initPointerEffects();
         initCustomCursor();
         initPresence();
@@ -653,7 +984,6 @@
         initCurtain();
         initWorkFilters();
         initContact();
-        initFooter();
     }
 
     if (document.readyState === 'loading') {

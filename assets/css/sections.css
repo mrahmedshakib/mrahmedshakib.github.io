@@ -11,6 +11,16 @@
     overflow: hidden;
 }
 
+@media (width >= 821px) {
+    .hero {
+        height: 205svh;
+    }
+    .hero__stage {
+        position: sticky;
+        top: 0;
+    }
+}
+
 .hero__stage::after {
     content: "";
     z-index: 3;
@@ -68,6 +78,7 @@
     bottom: -2svh;
     left: 0;
     right: 0;
+    transform-origin: 50% 100%;
     will-change: transform;
 }
 
@@ -199,6 +210,10 @@
     font: 700 clamp(30px, 3.5vw, 66px) / 1.08 var(--f-body);
     letter-spacing: -0.03em;
     max-width: 22ch;
+}
+
+.statement__text .sw {
+    transition: opacity 0.12s linear;
 }
 
 .statement__sub {
@@ -417,6 +432,24 @@
     color: var(--ink);
 }
 
+.s2b.is-scrubbed .s2b__wire,
+.s2b.is-scrubbed .s2b__build {
+    transition: none;
+}
+
+.s2b__edge {
+    background: var(--lime);
+    opacity: 0;
+    pointer-events: none;
+    width: 2px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    box-shadow: 0 0 14px #c6f24eb3;
+    z-index: 5;
+}
+
 .spin {
     background: var(--c);
     width: 34px;
@@ -429,9 +462,16 @@
     display: grid;
     position: absolute;
     box-shadow: 0 8px 22px #00000073;
+    transition: transform 0.6s var(--ease), opacity 0.5s var(--ease);
+}
+
+.js .sframe:not(.is-visible) .spin {
+    opacity: 0;
+    transform: scale(0);
 }
 
 .sthread {
+    transition: transform 0.7s var(--ease) 0.15s, opacity 0.6s var(--ease) 0.15s;
     z-index: 1;
     background: var(--ink-3);
     border: 1px solid var(--line-2);
@@ -446,6 +486,11 @@
     display: flex;
     position: relative;
     box-shadow: 0 20px 44px #00000080;
+}
+
+.js .sframe:not(.is-visible) .sthread {
+    opacity: 0;
+    transform: translateY(24px);
 }
 
 .sthread b {
@@ -579,14 +624,16 @@
 .wcard__media img {
     object-fit: cover;
     filter: saturate(0.85);
-    width: 100%;
+    width: 120%;
+    max-width: none;
     height: 100%;
-    transition: transform 0.7s var(--ease), filter 0.6s;
+    margin-left: -10%;
+    transition: filter 0.6s;
+    will-change: transform;
 }
 
 .wcard__body:hover .wcard__media img {
     filter: saturate(1.1);
-    transform: scale(1.05);
 }
 
 .wcard__media::after {
@@ -862,6 +909,13 @@
     height: 1px;
     position: absolute;
     inset: 0 0 auto;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 1.1s var(--ease);
+}
+
+.crow.is-visible .crow__rule {
+    transform: scaleX(1);
 }
 
 .crow__years {
@@ -1172,9 +1226,35 @@
     }
 }
 
+.js .thread[data-reveal] {
+    opacity: 0;
+    transform: translateY(48px) rotate(calc(var(--tilt-deg, 0deg) * 2.2));
+    transition: opacity 0.8s var(--ease), transform 0.9s var(--ease), border-color 0.35s;
+}
+
+.js .thread[data-reveal].is-visible {
+    opacity: 1;
+    transform: rotate(var(--tilt-deg, 0deg));
+}
+
+.js .thread[data-reveal].is-visible:hover {
+    transform: rotate(0deg) translateY(-6px);
+    border-color: var(--c);
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .hero {
+        height: auto !important;
+    }
     .hero__portrait img,
     .hero__copy {
         animation: none;
+    }
+    .crow__rule {
+        transform: scaleX(1);
+    }
+    .wcard__media img {
+        width: 100%;
+        margin-left: 0;
     }
 }
