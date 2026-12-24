@@ -1,0 +1,11 @@
+# Generated static output (built by `php build.php` or GitHub Actions)
+/dist/
+
+# Local/OS/IDE files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
