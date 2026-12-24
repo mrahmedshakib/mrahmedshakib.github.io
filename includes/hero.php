@@ -15,7 +15,7 @@ $frontVisible = [0, count($giantLetters) - 1];
         </p>
 
         <figure class="hero__portrait">
-            <img src="<?= e(asset_url('assets/images/imtiaz-portrait.png')) ?>"
+            <img src="<?= e(asset_url('assets/images/imtiaz-cutout.png')) ?>"
                  alt="<?= e($profile['name'] . ', ' . $profile['role']) ?>"
                  width="864"
                  height="1152"
