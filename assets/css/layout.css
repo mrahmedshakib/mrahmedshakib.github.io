@@ -121,6 +121,7 @@
 }
 
 .logo {
+    color: var(--bone);
     font: 800 28px / 1 var(--f-display);
     letter-spacing: 0.01em;
     white-space: nowrap;
@@ -156,6 +157,11 @@
     right: 0;
 }
 
+.logo__word {
+    color: var(--bone);
+}
+
+.logo__last,
 .logo__dot {
     color: var(--lime);
 }
@@ -918,7 +924,17 @@ img.is-missing {
     color: var(--lime);
 }
 
-.ftr__col--lead .logo__last {
+.ftr__col--lead .logo,
+.ftr__col--lead .logo:hover {
+    color: var(--bone);
+}
+
+.ftr__col--lead .logo__word {
+    color: var(--bone);
+}
+
+.ftr__col--lead .logo__last,
+.ftr__col--lead .logo__dot {
     color: var(--lime);
 }
 
@@ -950,24 +966,26 @@ img.is-missing {
 }
 
 .ftr__giant {
-    font: 900 clamp(44px, 15vw, 270px) / 0.82 var(--f-display);
+    font: 900 clamp(40px, 14.2vw, 250px) / 0.88 var(--f-display);
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
     color: var(--bone);
     letter-spacing: -0.01em;
-    padding-top: 0.06em;
+    padding: 0.06em 0 0.12em;
     overflow: hidden;
 }
 
 .ftr__giant .sc {
+    color: var(--bone);
     display: inline-block;
     white-space: pre;
-    transition: transform 0.9s var(--ease);
+    transition: transform 1.1s var(--ease);
     will-change: transform;
 }
 
-.ftr__giant span {
+.ftr__giant .hl,
+.ftr__giant .sc--hl {
     color: var(--lime);
 }
 

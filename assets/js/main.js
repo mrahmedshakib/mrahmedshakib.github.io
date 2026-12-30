@@ -552,8 +552,7 @@
             const text = node.textContent || '';
             [...text].forEach((ch) => {
                 const span = document.createElement('span');
-                span.className = 'sc';
-                span.style.color = isLime ? 'var(--lime)' : 'var(--bone)';
+                span.className = isLime ? 'sc sc--hl' : 'sc';
                 span.textContent = ch;
                 giant.appendChild(span);
                 chars.push(span);
@@ -565,11 +564,12 @@
             ticking = false;
             const r = giant.getBoundingClientRect();
             const vh = window.innerHeight;
-            const p = clamp((vh - r.top) / Math.max(1, r.height + 220), 0, 1);
+            const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 8;
+            const p = atBottom ? 1 : clamp((vh - r.top) / Math.max(1, r.height + 40), 0, 1);
             const n = chars.length;
             chars.forEach((ch, i) => {
-                const start = (i / Math.max(1, n)) * 0.58;
-                const cp = clamp((p - start) / 0.42, 0, 1);
+                const start = (i / Math.max(1, n)) * 0.5;
+                const cp = clamp((p - start) / 0.5, 0, 1);
                 ch.style.transform = `translate3d(0, ${((1 - cp) * 100).toFixed(1)}%, 0)`;
             });
         };
