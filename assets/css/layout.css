@@ -944,9 +944,10 @@ img.is-missing {
 }
 
 .ftr__giant {
-    font: 900 clamp(72px, 27vw, 520px) / 0.78 var(--f-display);
+    font: 900 clamp(44px, 15vw, 270px) / 0.82 var(--f-display);
     text-transform: uppercase;
     text-align: center;
+    white-space: nowrap;
     color: var(--bone);
     letter-spacing: -0.01em;
     padding-top: 0.06em;
@@ -955,6 +956,7 @@ img.is-missing {
 
 .ftr__giant .sc {
     display: inline-block;
+    white-space: pre;
     will-change: transform;
 }
 

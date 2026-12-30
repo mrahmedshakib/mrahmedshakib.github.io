@@ -66,7 +66,7 @@ $showCta = $showCta ?? true;
     </div>
 
     <div class="ftr__bottom">
-        <p class="ftr__giant" aria-hidden="true">imtiaz<span>.</span></p>
+        <p class="ftr__giant" aria-hidden="true">imtiaz ahmed<span>.</span></p>
         <div class="ftr__bar wrap">
             <span>© <?= date('Y') ?> <?= e($profile['name']) ?>. Designed &amp; built in <?= e($profile['city']) ?>, <?= e($profile['country']) ?>.</span>
             <button type="button" class="ftr__top" data-scroll-top>
