@@ -26,7 +26,7 @@ require __DIR__ . '/includes/layout-start.php';
         <h1 id="work-title" class="phead__title">
             Projects<sup>(<?= str_pad((string) count($projects), 2, '0', STR_PAD_LEFT) ?>)</sup>
         </h1>
-        <p class="phead__sub">Selected web applications, government portals, admin panels, e-commerce platforms, and React dashboards.</p>
+        <p class="phead__sub">Selected government portals, municipal platforms, POS &amp; ERP systems, admin panels, and e-commerce applications.</p>
     </header>
 
     <div class="chips" role="group" aria-label="Filter by category" data-filter-chips>

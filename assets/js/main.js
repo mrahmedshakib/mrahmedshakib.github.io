@@ -1038,7 +1038,7 @@
                 return;
             }
 
-            const recipient = cfg.profile?.email || 'sakibimtiaz07@gmail.com';
+            const recipient = cfg.profile?.email || 'ahmedshakib37@gmail.com';
             const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
             const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
             if (note) {

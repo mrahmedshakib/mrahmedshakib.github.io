@@ -15,16 +15,22 @@ $firstInitial = substr($data['profile']['first'], 0, 1);
 
     <div class="words__deck words__deck--creds">
         <?php foreach ($credentials as $i => $cred): ?>
-            <figure class="thread" style="--c:<?= e($cred['color']) ?>;--tilt-deg:<?= [-2.2, 1.3, -1.0, 1.1, -1.6][$i] ?? 0 ?>deg" data-reveal>
+            <figure class="thread" style="--c:<?= e($cred['color']) ?>;--tilt-deg:<?= [-2.2, 1.3, -1.0, 1.1, -1.6, 1.4, -1.2][$i] ?? 0 ?>deg" data-reveal>
                 <div class="thread__top">
                     <span class="thread__face" aria-hidden="true"><?= e($cred['initial']) ?></span>
                     <figcaption>
                         <b><?= e($cred['date']) ?></b>
                         <span><?= e($cred['badge']) ?></span>
                     </figcaption>
-                    <span class="thread__pin" aria-hidden="true">
-                        <?= icon('check', 14) ?> Verified
-                    </span>
+                    <?php if (! empty($cred['url'])): ?>
+                        <a class="thread__pin" href="<?= e($cred['url']) ?>" target="_blank" rel="noreferrer">
+                            <?= icon('check', 14) ?> Verified
+                        </a>
+                    <?php else: ?>
+                        <span class="thread__pin" aria-hidden="true">
+                            <?= icon('check', 14) ?> Verified
+                        </span>
+                    <?php endif; ?>
                 </div>
                 <blockquote><?= e($cred['title']) ?></blockquote>
                 <p class="thread__reply">

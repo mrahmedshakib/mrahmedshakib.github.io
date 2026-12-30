@@ -16,7 +16,7 @@ $projects = portfolio()['projects'];
             </div>
 
             <div class="train__side">
-                <p>Six real-world web platforms, portals, admin panels, and React applications.</p>
+                <p>Government platforms, municipal service portals, enterprise POS/ERP systems, admin panels, and e-commerce applications.</p>
                 <span class="train__bar" aria-hidden="true"><i data-train-bar></i></span>
             </div>
         </div>

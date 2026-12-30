@@ -49,6 +49,9 @@ $faqs = $data['faqs'];
         <div class="card">
             <p class="card__k">Email</p>
             <p class="card__v"><?= e($profile['email']) ?></p>
+            <?php if (! empty($profile['phone'])): ?>
+                <p class="card__s"><a class="inline-link" href="tel:<?= e($profile['phoneHref'] ?? $profile['phone']) ?>"><?= e($profile['phone']) ?></a></p>
+            <?php endif; ?>
             <button type="button" class="copy" data-copy-email="<?= e($profile['email']) ?>">
                 <span data-copy-ico-copy><?= icon('copy', 16) ?></span>
                 <span data-copy-ico-check hidden><?= icon('check', 16) ?></span>
