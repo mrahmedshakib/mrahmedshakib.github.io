@@ -534,57 +534,46 @@
         window.addEventListener('scroll', update, { passive: true });
     }
 
-    /* 12. Footer giant IMTIAZ. character rise scrubbed on scroll */
+    /* 12. Footer giant IMTIAZ AHMED. one-shot smooth slow rise reveal */
     function initFooter() {
         document.querySelector('[data-scroll-top]')?.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
         });
 
         const giant = document.querySelector('.ftr__giant');
-        if (!giant || prefersReduced()) return;
+        if (!giant || prefersReduced() || !('IntersectionObserver' in window)) return;
 
-        // Split giant wordmark text into individual animated char spans preserving lime highlight
-        const chars = [];
+        // Split wordmark text into staggered char spans preserving bone/lime coloring
         const rawNodes = [...giant.childNodes];
         giant.innerHTML = '';
+        let idx = 0;
         rawNodes.forEach((node) => {
             const isLime = node.nodeType === Node.ELEMENT_NODE;
             const text = node.textContent || '';
             [...text].forEach((ch) => {
                 const span = document.createElement('span');
                 span.className = isLime ? 'sc sc--hl' : 'sc';
+                span.style.setProperty('--i', String(idx));
                 span.textContent = ch;
                 giant.appendChild(span);
-                chars.push(span);
+                idx++;
             });
         });
 
-        let ticking = false;
-        const update = () => {
-            ticking = false;
-            const r = giant.getBoundingClientRect();
-            const vh = window.innerHeight;
-            const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 8;
-            const p = atBottom ? 1 : clamp((vh - r.top) / Math.max(1, r.height + 40), 0, 1);
-            const n = chars.length;
-            chars.forEach((ch, i) => {
-                const start = (i / Math.max(1, n)) * 0.5;
-                const cp = clamp((p - start) / 0.5, 0, 1);
-                ch.style.transform = `translate3d(0, ${((1 - cp) * 100).toFixed(1)}%, 0)`;
-            });
-        };
+        giant.classList.add('is-ready');
 
-        update();
-        window.addEventListener(
-            'scroll',
-            () => {
-                if (!ticking) {
-                    ticking = true;
-                    requestAnimationFrame(update);
-                }
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        requestAnimationFrame(() => giant.classList.add('is-visible'));
+                        io.unobserve(giant);
+                    }
+                });
             },
-            { passive: true }
+            { threshold: 0.15 }
         );
+        io.observe(giant);
     }
 
     /* 13. Subtle card tilt & magnetic buttons */

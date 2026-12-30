@@ -127,7 +127,13 @@
     white-space: nowrap;
     align-items: center;
     gap: 10px;
+    transition: opacity 0.25s;
     display: inline-flex;
+}
+
+.logo:hover {
+    color: var(--bone);
+    opacity: 0.88;
 }
 
 .logo__mark {
@@ -159,6 +165,8 @@
 
 .logo__word {
     color: var(--bone);
+    display: inline-block;
+    transform: translateY(-0.5px);
 }
 
 .logo__last,
@@ -874,7 +882,7 @@ img.is-missing {
     position: absolute;
     top: 120px;
     right: 2%;
-    animation: 34s linear infinite spinSlow;
+    animation: 36s linear infinite spinSlow;
 }
 
 .cta__sticker svg:first-child {
@@ -895,7 +903,7 @@ img.is-missing {
     border-top: 1px solid var(--line);
     grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
     gap: 40px;
-    padding: 70px 0 60px;
+    padding: 64px 0 52px;
     display: grid;
 }
 
@@ -963,16 +971,17 @@ img.is-missing {
 
 .ftr__bottom {
     overflow: hidden;
+    padding-top: 8px;
 }
 
 .ftr__giant {
-    font: 900 clamp(40px, 14.2vw, 250px) / 0.88 var(--f-display);
+    font: 900 clamp(38px, 14vw, 240px) / 0.9 var(--f-display);
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;
     color: var(--bone);
     letter-spacing: -0.01em;
-    padding: 0.06em 0 0.12em;
+    padding: 0.1em 0 0.14em;
     overflow: hidden;
 }
 
@@ -980,13 +989,24 @@ img.is-missing {
     color: var(--bone);
     display: inline-block;
     white-space: pre;
-    transition: transform 1.1s var(--ease);
-    will-change: transform;
+    will-change: transform, opacity;
 }
 
 .ftr__giant .hl,
 .ftr__giant .sc--hl {
     color: var(--lime);
+}
+
+.js .ftr__giant.is-ready .sc {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+    transition: transform 1.15s var(--ease), opacity 0.9s var(--ease);
+    transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+.js .ftr__giant.is-ready.is-visible .sc {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
 }
 
 .ftr__bar {
