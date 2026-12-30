@@ -543,18 +543,17 @@
         const giant = document.querySelector('.ftr__giant');
         if (!giant || prefersReduced()) return;
 
-        // Split giant wordmark text into individual animated char spans preserving the lime dot
+        // Split giant wordmark text into individual animated char spans preserving lime highlight
         const chars = [];
         const rawNodes = [...giant.childNodes];
         giant.innerHTML = '';
         rawNodes.forEach((node) => {
-            const isDot = node.nodeType === Node.ELEMENT_NODE;
+            const isLime = node.nodeType === Node.ELEMENT_NODE;
             const text = node.textContent || '';
             [...text].forEach((ch) => {
                 const span = document.createElement('span');
                 span.className = 'sc';
-                if (isDot) span.style.color = 'var(--lime)';
-                else span.style.color = 'var(--bone)';
+                span.style.color = isLime ? 'var(--lime)' : 'var(--bone)';
                 span.textContent = ch;
                 giant.appendChild(span);
                 chars.push(span);
@@ -566,11 +565,11 @@
             ticking = false;
             const r = giant.getBoundingClientRect();
             const vh = window.innerHeight;
-            const p = clamp((vh - r.top) / Math.max(1, r.height + 80), 0, 1);
+            const p = clamp((vh - r.top) / Math.max(1, r.height + 220), 0, 1);
             const n = chars.length;
             chars.forEach((ch, i) => {
-                const start = (i / Math.max(1, n)) * 0.45;
-                const cp = clamp((p - start) / 0.55, 0, 1);
+                const start = (i / Math.max(1, n)) * 0.58;
+                const cp = clamp((p - start) / 0.42, 0, 1);
                 ch.style.transform = `translate3d(0, ${((1 - cp) * 100).toFixed(1)}%, 0)`;
             });
         };

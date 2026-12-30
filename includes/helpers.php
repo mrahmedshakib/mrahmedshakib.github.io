@@ -156,10 +156,11 @@ function render_logo(): string
     $href = e(page_url('home'));
     $aria = e($p['name'] . ', home');
     $first = e($p['first']);
+    $last = e($p['last']);
     return <<<HTML
 <a class="logo" href="{$href}" aria-label="{$aria}" data-edit="btn">
     <span class="logo__mark" aria-hidden="true"><i></i><i></i></span>
-    <span class="logo__word">{$first}<span class="logo__dot">.</span></span>
+    <span class="logo__word">{$first} <span class="logo__last">{$last}</span><span class="logo__dot">.</span></span>
 </a>
 HTML;
 }

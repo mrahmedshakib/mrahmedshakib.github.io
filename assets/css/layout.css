@@ -123,12 +123,14 @@
 .logo {
     font: 800 28px / 1 var(--f-display);
     letter-spacing: 0.01em;
+    white-space: nowrap;
     align-items: center;
     gap: 10px;
     display: inline-flex;
 }
 
 .logo__mark {
+    flex: none;
     width: 30px;
     height: 20px;
     position: relative;
@@ -866,7 +868,7 @@ img.is-missing {
     position: absolute;
     top: 120px;
     right: 2%;
-    animation: 18s linear infinite spinSlow;
+    animation: 34s linear infinite spinSlow;
 }
 
 .cta__sticker svg:first-child {
@@ -916,6 +918,10 @@ img.is-missing {
     color: var(--lime);
 }
 
+.ftr__col--lead .logo__last {
+    color: var(--lime);
+}
+
 .ftr__col--lead p {
     max-width: 320px;
     margin-top: 14px;
@@ -957,6 +963,7 @@ img.is-missing {
 .ftr__giant .sc {
     display: inline-block;
     white-space: pre;
+    transition: transform 0.9s var(--ease);
     will-change: transform;
 }
 
