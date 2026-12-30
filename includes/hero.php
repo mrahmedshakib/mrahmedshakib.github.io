@@ -36,8 +36,7 @@ $frontVisible = [0, count($giantLetters) - 1];
                     <?= render_label($profile['role']) ?>
                 </div>
                 <h1 id="hero-title" class="hero__title">
-                    <?= e($profile['first']) ?><br />
-                    <span class="hl"><?= e($profile['last']) ?>.</span>
+                    <?= e($profile['first']) ?> <span class="hl"><?= e($profile['last']) ?>.</span>
                 </h1>
             </div>
 

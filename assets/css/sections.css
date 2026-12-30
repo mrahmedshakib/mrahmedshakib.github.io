@@ -101,8 +101,9 @@
 }
 
 .hero__title {
-    font-size: clamp(54px, 6.2vw, 118px);
-    line-height: 0.86;
+    font-size: clamp(44px, 4.6vw, 92px);
+    line-height: 0.88;
+    white-space: nowrap;
 }
 
 .hero__side {
@@ -831,64 +832,110 @@
 
 /* Services / Core Expertise */
 .services {
-    padding-top: 180px;
+    padding-top: 190px;
+    position: relative;
 }
 
 .services__head {
-    margin-bottom: 54px;
-}
-
-.services__list {
-    border-top: 1px solid var(--line);
-}
-
-.srow {
-    border-bottom: 1px solid var(--line);
-    grid-template-columns: 70px 1.2fr 1fr 48px;
-    align-items: center;
-    gap: 24px;
-    padding: 36px 12px;
-    transition: background-color 0.35s, color 0.35s, padding-inline 0.35s var(--ease);
+    gap: 0;
+    margin-bottom: 60px;
     display: grid;
 }
 
+.services__title {
+    font-size: var(--fs-h2);
+}
+
+.services__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.srow {
+    isolation: isolate;
+    border-top: 1px solid var(--line);
+    grid-template-columns: 70px 1fr 1fr 40px;
+    align-items: center;
+    gap: 24px;
+    padding: 30px 0;
+    transition: color 0.4s;
+    display: grid;
+    position: relative;
+}
+
+.srow:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.srow::before {
+    content: "";
+    background: var(--lime);
+    transform-origin: 50% 100%;
+    transition: transform 0.55s var(--ease);
+    z-index: -1;
+    border-radius: 4px;
+    position: absolute;
+    inset: 0;
+    transform: scaleY(0);
+}
+
+.srow.is-on,
 .srow:hover {
-    background: var(--ink-2);
-    padding-inline: 24px;
+    color: var(--ink);
+}
+
+.srow.is-on::before,
+.srow:hover::before {
+    transform: scaleY(1);
 }
 
 .srow__n {
     font: 500 13px / 1 var(--f-mono);
-    color: var(--lime);
+    padding-left: 12px;
 }
 
 .srow__title {
-    font-size: clamp(32px, 3.2vw, 58px);
+    transition: transform 0.55s var(--ease);
+    font-size: clamp(36px, 4vw, 76px);
+}
+
+.srow.is-on .srow__title,
+.srow:hover .srow__title {
+    transform: translateX(14px);
 }
 
 .srow__text {
-    color: var(--muted);
-    font-size: var(--fs-lead);
+    color: inherit;
+    opacity: 0.75;
 }
 
 .srow__ico {
     justify-self: end;
-    color: var(--dim);
-    transition: transform 0.4s var(--ease), color 0.3s;
+    transition: transform 0.55s var(--ease);
 }
 
+.srow.is-on .srow__ico,
 .srow:hover .srow__ico {
-    transform: rotate(45deg);
-    color: var(--lime);
+    transform: rotate(135deg);
 }
 
 /* Career / Work Experience */
 .career {
-    padding-top: 180px;
+    grid-template-columns: 0.9fr 1.4fr;
+    gap: 60px;
+    padding-top: 190px;
+    display: grid;
+}
+
+.career__title {
+    font-size: var(--fs-h2);
 }
 
 .career__head {
-    margin-bottom: 54px;
+    top: calc(var(--hdr) + 40px);
+    align-self: start;
+    position: sticky;
 }
 
 .career__list {
@@ -896,20 +943,21 @@
 }
 
 .crow {
-    grid-template-columns: 190px 1.2fr 0.9fr 1.4fr;
-    align-items: baseline;
-    gap: 16px 30px;
-    padding: 40px 0;
+    grid-template-columns: 150px 1fr;
+    gap: 6px 30px;
+    padding: 34px 0;
     position: relative;
     display: grid;
 }
 
 .crow__rule {
-    background: var(--line);
+    background: var(--line-2);
     height: 1px;
     position: absolute;
-    inset: 0 0 auto;
-    transform-origin: 0 50%;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform-origin: 0;
     transform: scaleX(0);
     transition: transform 1.1s var(--ease);
 }
@@ -919,8 +967,9 @@
 }
 
 .crow__years {
-    font: 500 13px / 1 var(--f-mono);
+    font: 500 13px / 1.6 var(--f-mono);
     color: var(--lime);
+    grid-row: span 3;
 }
 
 .crow__role {
@@ -928,20 +977,22 @@
 }
 
 .crow__place {
-    font: 600 15px / 1.3 var(--f-body);
-    color: var(--bone);
+    font: 500 13px / 1 var(--f-mono);
+    color: var(--muted);
 }
 
 .crow__text {
     color: var(--muted);
+    max-width: 52ch;
 }
 
 /* Education & Credentials Deck */
 .words {
-    padding-top: 180px;
+    padding-top: 190px;
 }
 
 .words__title {
+    font-size: var(--fs-h2);
     margin-bottom: 70px;
 }
 
@@ -966,11 +1017,12 @@
 .thread {
     background: var(--ink-2);
     border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 28px;
+    border-radius: 18px;
+    padding: 22px;
     display: grid;
-    gap: 26px;
+    gap: 22px;
     align-content: start;
+    box-shadow: 0 30px 60px #00000059;
     transform: rotate(var(--tilt-deg, 0deg));
     transition: transform 0.45s var(--ease), border-color 0.35s;
 }
@@ -1014,12 +1066,16 @@
 }
 
 .thread__pin {
-    margin-left: auto;
+    background: color-mix(in srgb, var(--c) 16%, transparent);
     color: var(--c);
-    font: 600 11.5px / 1 var(--f-mono);
-    display: inline-flex;
+    font: 600 12px / 1 var(--f-mono);
+    white-space: nowrap;
+    border-radius: 99px;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
+    margin-left: auto;
+    padding: 5px 9px;
+    display: inline-flex;
 }
 
 .thread blockquote {
@@ -1038,12 +1094,12 @@
 }
 
 .thread__reply span {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    background: var(--ink-4);
-    color: var(--bone);
-    font: 700 11px / 1 var(--f-mono);
+    background: var(--lime);
+    color: var(--ink);
+    font: 800 12px / 1 var(--f-mono);
     place-items: center;
     display: grid;
     flex: none;
@@ -1051,13 +1107,6 @@
 
 /* Responsive */
 @media (width <= 1024px) {
-    .crow {
-        grid-template-columns: 150px 1fr;
-    }
-    .crow__place,
-    .crow__text {
-        grid-column: 2;
-    }
     .srow {
         grid-template-columns: 48px 1fr 36px;
     }
@@ -1067,6 +1116,9 @@
 }
 
 @media (width <= 820px) {
+    .hero__title {
+        font-size: clamp(38px, 11vw, 72px);
+    }
     .hero__stage::after {
         height: 54%;
         background: linear-gradient(to top, var(--ink) 44%, transparent);
@@ -1100,6 +1152,9 @@
     }
     .statement__grid {
         grid-template-columns: 1fr;
+    }
+    .sframe__media:not(.sframe__media--s2b) {
+        aspect-ratio: 4 / 3.4;
     }
     .sthread {
         margin: -16px 0 0 8px;
@@ -1153,6 +1208,13 @@
     .words {
         padding-top: 110px;
     }
+    .career {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+    .career__head {
+        position: static;
+    }
     .thread {
         transform: none;
     }
@@ -1164,6 +1226,9 @@
         grid-template-columns: 1fr;
         gap: 8px;
         padding: 28px 0;
+    }
+    .crow__years {
+        grid-row: auto;
     }
     .crow__place,
     .crow__text {

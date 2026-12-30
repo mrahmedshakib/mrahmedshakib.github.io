@@ -494,6 +494,20 @@
         });
     }
 
+    /* 10b. Services lime sweep-up active row */
+    function initServices() {
+        const rows = document.querySelectorAll('[data-srow]');
+        if (!rows.length) return;
+        rows.forEach((row) => {
+            const on = () => row.classList.add('is-on');
+            const off = () => row.classList.remove('is-on');
+            row.addEventListener('pointerenter', on);
+            row.addEventListener('pointerleave', off);
+            row.addEventListener('focusin', on);
+            row.addEventListener('focusout', off);
+        });
+    }
+
     /* 11. Subtle scroll parallax on About portrait & Case Study cover */
     function initSecondaryParallax() {
         if (prefersReduced()) return;
@@ -646,6 +660,9 @@
         let active = false;
         let rafId = null;
         let nodes = [];
+        let pbox = null;
+        let pnote = null;
+        let nextActionAt = 0;
 
         const syncBtn = (on) => {
             btn.classList.toggle('is-on', on);
@@ -659,17 +676,37 @@
             layer = document.createElement('div');
             layer.className = 'presence';
             layer.setAttribute('aria-hidden', 'true');
+
+            pbox = document.createElement('div');
+            pbox.className = 'pbox is-hover';
+            pbox.innerHTML =
+                '<span class="pbox__h pbox__h--tl"></span>' +
+                '<span class="pbox__h pbox__h--tr"></span>' +
+                '<span class="pbox__h pbox__h--bl"></span>' +
+                '<span class="pbox__h pbox__h--br"></span>' +
+                '<span class="pbox__dims"></span>';
+            layer.appendChild(pbox);
+
+            pnote = document.createElement('div');
+            pnote.className = 'pnote';
+            pnote.style.opacity = '0';
+            pnote.innerHTML = '<b></b><span class="pnote__t"></span><span class="pnote__caret"></span>';
+            layer.appendChild(pnote);
+
             const subset = window.innerWidth < 821 ? crew.slice(0, 3) : crew.slice(0, 5);
             nodes = subset.map((member, i) => {
                 const el = document.createElement('div');
                 el.className = 'pcur';
                 el.style.setProperty('--c', member.color);
-                el.innerHTML = `<svg viewBox="0 0 18 20" width="18" height="20"><path d="M1.5 1.5 16 9.4l-6.6 1.5-3.1 6.6z"/></svg><span class="pcur__chip">${member.name}</span>`;
+                el.innerHTML =
+                    `<svg viewBox="0 0 18 20" width="18" height="20"><path d="M1.5 1.5 16 9.4l-6.6 1.5-3.1 6.6z"/></svg>` +
+                    `<span class="pcur__chip">${member.name}<span class="pcur__status"></span></span>`;
                 layer.appendChild(el);
                 return {
                     el,
-                    chip: el.querySelector('.pcur__chip'),
+                    status: el.querySelector('.pcur__status'),
                     name: member.name,
+                    color: member.color,
                     phase: i * 1.45,
                     baseX: i % 2 === 0 ? 0.14 + i * 0.03 : 0.8 - i * 0.03,
                     baseY: 0.25 + ((i * 0.14) % 0.55),
@@ -677,6 +714,50 @@
                 };
             });
             document.body.appendChild(layer);
+            nextActionAt = performance.now() + 1800;
+        };
+
+        const runBoxAndNote = (n, x, y, msg) => {
+            if (!pbox || !pnote || !active) return;
+            const w = 130 + Math.floor(Math.random() * 110);
+            const h = 48 + Math.floor(Math.random() * 46);
+            const bx = clamp(x, 24, window.innerWidth - w - 24);
+            const by = clamp(y, 90, window.innerHeight - h - 40);
+
+            n.el.classList.add('is-press');
+            pbox.style.setProperty('--c', n.color);
+            pbox.style.transform = `translate3d(${bx}px, ${by}px, 0)`;
+            pbox.style.width = `${w}px`;
+            pbox.style.height = `${h}px`;
+            pbox.querySelector('.pbox__dims').textContent = `${w} × ${h}`;
+            pbox.style.opacity = '1';
+
+            pnote.style.setProperty('--c', n.color);
+            pnote.classList.remove('is-sent');
+            pnote.querySelector('b').textContent = n.name.charAt(0);
+            const textEl = pnote.querySelector('.pnote__t');
+            textEl.textContent = '';
+            const nx = clamp(bx + 8, 24, window.innerWidth - 244);
+            const ny = clamp(by + h + 14, 96, window.innerHeight - 70);
+            pnote.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+            pnote.style.opacity = '1';
+
+            let idx = 0;
+            const typeTimer = setInterval(() => {
+                if (!active || idx >= msg.length) {
+                    clearInterval(typeTimer);
+                    pnote.classList.add('is-sent');
+                    n.el.classList.remove('is-press');
+                    return;
+                }
+                idx++;
+                textEl.textContent = msg.slice(0, idx);
+            }, 42);
+
+            setTimeout(() => {
+                pbox.style.opacity = '0';
+                pnote.style.opacity = '0';
+            }, 3400);
         };
 
         const loop = (t) => {
@@ -686,15 +767,24 @@
                 const x = (n.baseX + Math.sin(s * 0.38 + n.phase) * 0.09) * window.innerWidth;
                 const y = (n.baseY + Math.cos(s * 0.31 + n.phase * 1.3) * 0.09) * window.innerHeight;
                 n.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+                n.el.classList.toggle('is-flip', x > window.innerWidth - 180);
                 if (t > n.noteAt) {
-                    const msg = notes[(Math.floor(s) + i) % notes.length];
-                    n.chip.textContent = `${n.name} · ${msg}`;
+                    n.status.textContent = 'reviewing';
                     n.noteAt = t + 4500 + i * 700;
                     setTimeout(() => {
-                        if (n.chip) n.chip.textContent = n.name;
+                        if (n.status) n.status.textContent = '';
                     }, 2200);
                 }
             });
+            if (t > nextActionAt && nodes.length) {
+                const pickIdx = Math.floor(s) % nodes.length;
+                const pick = nodes[pickIdx];
+                const px = (pick.baseX + Math.sin(s * 0.38 + pick.phase) * 0.09) * window.innerWidth;
+                const py = (pick.baseY + Math.cos(s * 0.31 + pick.phase * 1.3) * 0.09) * window.innerHeight;
+                const msg = notes[(Math.floor(s) + pickIdx) % notes.length];
+                runBoxAndNote(pick, px, py, msg);
+                nextActionAt = t + 5600;
+            }
             rafId = requestAnimationFrame(loop);
         };
 
@@ -975,6 +1065,7 @@
         initSketchToBuild();
         initWorkTrain();
         initProcessRails();
+        initServices();
         initSecondaryParallax();
         initFooter();
         initPointerEffects();
